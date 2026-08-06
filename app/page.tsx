@@ -3,132 +3,114 @@
 import { useMemo, useState } from "react";
 
 type Health = "Em dia" | "Atenção" | "Crítico";
-type Project = {
-  id: number; title: string; dept: string; phase: string; progress: number;
-  health: Health; budget: string; owner: string; deadline: string; initials: string[];
-};
+type Project = { id:number; title:string; dept:string; phase:string; progress:number; health:Health; budget:string; spent:string; owner:string; deadline:string; initials:string[]; priority:string; ods:string; risk:number };
+type Approval = { id:number; title:string; dept:string; kind:string; requester:string; value:string; waiting:string; gut:[number,number,number]; status:string };
+type Idea = { id:number; title:string; dept:string; author:string; summary:string; votes:number; comments:number; ods:string; score:number; status:string; needs:string };
 
 const projects: Project[] = [
-  { id: 1, title: "Ampliação da ETA Norte", dept: "Saneamento", phase: "Execução", progress: 68, health: "Atenção", budget: "R$ 4,2 mi", owner: "Marina Costa", deadline: "18 dez. 2026", initials: ["MC", "RA", "LS"] },
-  { id: 2, title: "Recadastramento Vila Esperança", dept: "Assistência Social", phase: "Execução", progress: 84, health: "Em dia", budget: "R$ 380 mil", owner: "Juliana Lima", deadline: "30 set. 2026", initials: ["JL", "CP"] },
-  { id: 3, title: "Portal de Serviços ao Cidadão", dept: "Tecnologia da Informação", phase: "Planejamento", progress: 36, health: "Em dia", budget: "R$ 720 mil", owner: "Rafael Souza", deadline: "15 mar. 2027", initials: ["RS", "AM", "TB"] },
-  { id: 4, title: "Revitalização do Parque Central", dept: "Diretoria Geral", phase: "Validação", progress: 18, health: "Crítico", budget: "R$ 1,8 mi", owner: "Paulo Mendes", deadline: "22 nov. 2026", initials: ["PM", "FS"] },
-  { id: 5, title: "Redução de Perdas — Setor Leste", dept: "Perdas Comerciais", phase: "Execução", progress: 57, health: "Em dia", budget: "R$ 960 mil", owner: "Ana Ribeiro", deadline: "10 jan. 2027", initials: ["AR", "GV", "BD"] },
-  { id: 6, title: "Plano de Capacitação 2026", dept: "Recursos Humanos", phase: "Planejamento", progress: 42, health: "Atenção", budget: "R$ 145 mil", owner: "Beatriz Alves", deadline: "28 out. 2026", initials: ["BA", "ML"] },
+  {id:1,title:"Ampliação da ETA Norte",dept:"Saneamento",phase:"Execução",progress:68,health:"Atenção",budget:"R$ 4,2 mi",spent:"R$ 2,7 mi",owner:"Marina Costa",deadline:"18 dez. 2026",initials:["MC","RA","LS"],priority:"P1",ods:"ODS 6",risk:3},
+  {id:2,title:"Recadastramento Vila Esperança",dept:"Assistência Social",phase:"Execução",progress:84,health:"Em dia",budget:"R$ 380 mil",spent:"R$ 296 mil",owner:"Juliana Lima",deadline:"30 set. 2026",initials:["JL","CP"],priority:"P2",ods:"ODS 10",risk:1},
+  {id:3,title:"Portal de Serviços ao Cidadão",dept:"Tecnologia da Informação",phase:"Planejamento",progress:36,health:"Em dia",budget:"R$ 720 mil",spent:"R$ 188 mil",owner:"Rafael Souza",deadline:"15 mar. 2027",initials:["RS","AM","TB"],priority:"P2",ods:"ODS 16",risk:2},
+  {id:4,title:"Revitalização do Parque Central",dept:"Diretoria Geral",phase:"Validação",progress:18,health:"Crítico",budget:"R$ 1,8 mi",spent:"R$ 140 mil",owner:"Paulo Mendes",deadline:"22 nov. 2026",initials:["PM","FS"],priority:"P1",ods:"ODS 11",risk:5},
+  {id:5,title:"Redução de Perdas — Setor Leste",dept:"Perdas Comerciais",phase:"Execução",progress:57,health:"Em dia",budget:"R$ 960 mil",spent:"R$ 501 mil",owner:"Ana Ribeiro",deadline:"10 jan. 2027",initials:["AR","GV","BD"],priority:"P1",ods:"ODS 6",risk:2},
+  {id:6,title:"Plano de Capacitação 2026",dept:"Recursos Humanos",phase:"Planejamento",progress:42,health:"Atenção",budget:"R$ 145 mil",spent:"R$ 39 mil",owner:"Beatriz Alves",deadline:"28 out. 2026",initials:["BA","ML"],priority:"P3",ods:"ODS 8",risk:3},
+  {id:7,title:"Modernização do Almoxarifado",dept:"Suprimentos",phase:"Submissão",progress:8,health:"Em dia",budget:"R$ 210 mil",spent:"R$ 0",owner:"Diego Nunes",deadline:"20 abr. 2027",initials:["DN"],priority:"P3",ods:"ODS 12",risk:1},
+  {id:8,title:"Fiscalização com Georreferenciamento",dept:"Fiscalização",phase:"Validação",progress:22,health:"Em dia",budget:"R$ 490 mil",spent:"R$ 32 mil",owner:"Lívia Gomes",deadline:"12 fev. 2027",initials:["LG","RS"],priority:"P2",ods:"ODS 9",risk:2},
+  {id:9,title:"Central de Atendimento Integrado",dept:"Atendimento",phase:"Execução",progress:74,health:"Atenção",budget:"R$ 610 mil",spent:"R$ 421 mil",owner:"Caio Torres",deadline:"05 nov. 2026",initials:["CT","AB","RN"],priority:"P2",ods:"ODS 16",risk:3},
 ];
-
-const bars = [
-  ["Saneamento", 12, 78], ["TI", 8, 55], ["Perdas", 7, 72], ["Assist. Social", 6, 48], ["Diretoria", 5, 61], ["Outros", 4, 38],
+const approvals: Approval[] = [
+  {id:1,title:"Revitalização do Parque Central",dept:"Diretoria Geral",kind:"Viabilidade e orçamento",requester:"Paulo Mendes",value:"R$ 1,8 mi",waiting:"12 dias",gut:[5,5,4],status:"Diretoria"},
+  {id:2,title:"Ampliação da ETA Norte",dept:"Saneamento",kind:"Alteração de prazo",requester:"Marina Costa",value:"+ 28 dias",waiting:"3 dias",gut:[5,4,3],status:"Controladoria"},
+  {id:3,title:"Fiscalização com Georreferenciamento",dept:"Fiscalização",kind:"Aprovação de proposta",requester:"Lívia Gomes",value:"R$ 490 mil",waiting:"2 dias",gut:[4,3,4],status:"Diretoria"},
+  {id:4,title:"Modernização do Almoxarifado",dept:"Suprimentos",kind:"Triagem setorial",requester:"Diego Nunes",value:"R$ 210 mil",waiting:"Hoje",gut:[3,3,3],status:"Chefia"},
+];
+const initialIdeas: Idea[] = [
+  {id:1,title:"Leitura remota de hidrômetros",dept:"Perdas Comerciais",author:"Gabriel Vieira",summary:"Piloto com telemetria em áreas críticas para reduzir perdas aparentes e visitas improdutivas.",votes:48,comments:12,ods:"ODS 6",score:92,status:"Em destaque",needs:"1 analista de dados"},
+  {id:2,title:"Agendamento digital no atendimento",dept:"Atendimento",author:"Camila Rocha",summary:"Organizar filas presenciais e permitir que o cidadão escolha dia e horário pelo portal.",votes:36,comments:8,ods:"ODS 16",score:84,status:"Em avaliação",needs:"Apoio de TI"},
+  {id:3,title:"Reuso de água nas unidades",dept:"Saneamento",author:"Renato Alves",summary:"Aproveitar água de lavagem em atividades operacionais sem necessidade de água potável.",votes:31,comments:6,ods:"ODS 12",score:78,status:"Nova",needs:"Parecer ambiental"},
+  {id:4,title:"Trilha de integração de servidores",dept:"Recursos Humanos",author:"Fernanda Melo",summary:"Jornada única de acolhimento e formação para novos servidores e colaboradores.",votes:27,comments:9,ods:"ODS 8",score:73,status:"Nova",needs:"Designer instrucional"},
+];
+const reportCards = [
+  ["Relatório executivo do portfólio","Resumo para reunião de diretoria com saúde, marcos e decisões.","Atualizado hoje","PDF"],
+  ["Execução físico-financeira","Comparativo entre progresso realizado e orçamento executado.","Atualizado ontem","XLSX"],
+  ["Mapa de riscos e impedimentos","Riscos abertos, responsáveis e planos de mitigação.","Atualizado hoje","PDF"],
+  ["Desempenho por setor","Entregas, atrasos, capacidade e evolução de cada unidade.","02 ago. 2026","PDF"],
+  ["Evidências e diário de campo","Registro fotográfico e atualizações operacionais por projeto.","01 ago. 2026","ZIP"],
+  ["Base de dados abertos","Projetos, marcos, indicadores e valores para análise externa.","Atualizado hoje","CSV"],
 ] as const;
 
-function Dot({ health }: { health: Health }) {
-  return <span className={`dot ${health === "Em dia" ? "green" : health === "Atenção" ? "amber" : "red"}`} />;
-}
+function Dot({health}:{health:Health}){return <span className={`dot ${health==="Em dia"?"green":health==="Atenção"?"amber":"red"}`}/>}
+function AvatarStack({items}:{items:string[]}){return <div className="avatar-stack">{items.map((x,i)=><span key={x} style={{zIndex:5-i}}>{x}</span>)}</div>}
 
-export default function Home() {
-  const [section, setSection] = useState("Visão geral");
-  const [dept, setDept] = useState("Todos os setores");
-  const [health, setHealth] = useState("Todos");
-  const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<Project | null>(null);
-  const [newOpen, setNewOpen] = useState(false);
-  const [toast, setToast] = useState("");
+export default function Home(){
+  const [section,setSection]=useState("Visão geral");
+  const [dept,setDept]=useState("Todos os setores");
+  const [health,setHealth]=useState("Todos");
+  const [query,setQuery]=useState("");
+  const [selected,setSelected]=useState<Project|null>(null);
+  const [approval,setApproval]=useState<Approval|null>(null);
+  const [newOpen,setNewOpen]=useState(false);
+  const [toast,setToast]=useState("");
+  const [projectView,setProjectView]=useState<"grade"|"tabela"|"kanban">("grade");
+  const [ideas,setIdeas]=useState(initialIdeas);
+  const [approvalTab,setApprovalTab]=useState("Pendentes");
+  const [reportPeriod,setReportPeriod]=useState("2026");
+  const departments=[...new Set(projects.map(p=>p.dept))];
+  const filtered=useMemo(()=>projects.filter(p=>(dept==="Todos os setores"||p.dept===dept)&&(health==="Todos"||p.health===health)&&(p.title+p.dept+p.owner).toLowerCase().includes(query.toLowerCase())),[dept,health,query]);
+  const notify=(m:string)=>{setToast(m);window.setTimeout(()=>setToast(""),2600)};
+  const vote=(id:number)=>setIdeas(v=>v.map(i=>i.id===id?{...i,votes:i.votes+1}:i));
+  const navigate=(s:string)=>{setSection(s);setQuery("");setHealth("Todos")};
 
-  const filtered = useMemo(() => projects.filter(p =>
-    (dept === "Todos os setores" || p.dept === dept) &&
-    (health === "Todos" || p.health === health) &&
-    p.title.toLowerCase().includes(query.toLowerCase())
-  ), [dept, health, query]);
+  const ProjectCard=({p}:{p:Project})=><article className="project-card" onClick={()=>setSelected(p)} tabIndex={0} onKeyDown={e=>e.key==="Enter"&&setSelected(p)}>
+    <div className="card-top"><div><span className="dept-tag">{p.dept}</span><span className="priority-tag">{p.priority}</span></div><button aria-label="Mais opções" onClick={e=>e.stopPropagation()}>•••</button></div>
+    <h3>{p.title}</h3><div className="health"><Dot health={p.health}/>{p.health}<span>{p.phase}</span></div>
+    <div className="progress-line"><div><span>Progresso físico</span><b>{p.progress}%</b></div><div className="progress"><i style={{width:`${p.progress}%`}}/></div></div>
+    <div className="card-footer"><AvatarStack items={p.initials}/><div><small>Prazo</small><strong>{p.deadline}</strong></div></div>
+  </article>;
 
-  function notify(message: string) {
-    setToast(message); window.setTimeout(() => setToast(""), 2800);
-  }
+  const Overview=()=> <>
+    <section className="metrics"><article><div className="metric-head"><span>Projetos ativos</span><i className="metric-icon blue">▤</i></div><strong>42</strong><p><em>↑ 8,2%</em> desde o mês passado</p></article><article><div className="metric-head"><span>Investimento gerido</span><i className="metric-icon violet">R$</i></div><strong>R$ 18,5 mi</strong><p>R$ 12,1 mi já executados</p></article><article><div className="metric-head"><span>Progresso médio</span><i className="metric-icon green-bg">↗</i></div><strong>64%</strong><p><em>↑ 4,1%</em> neste trimestre</p></article><article className="danger-card"><div className="metric-head"><span>Requerem atenção</span><i className="metric-icon red-bg">!</i></div><strong>3</strong><p><b>2 críticos</b> e 1 em risco</p></article></section>
+    <section className="dashboard-grid"><article className="panel"><div className="panel-title"><div><h2>Projetos por setor</h2><p>Quantidade e progresso médio</p></div><button onClick={()=>navigate("Projetos")}>Ver detalhes →</button></div><div className="bars">{[["Saneamento",12,78],["TI",8,55],["Perdas",7,72],["Assist. Social",6,48],["Diretoria",5,61],["Outros",4,38]].map(([n,c,w])=><div className="bar-row" key={String(n)}><span>{n}</span><div className="track"><i style={{width:`${w}%`}}/></div><b>{c}</b></div>)}</div><div className="legend"><span><i className="legend-dot blue-dot"/> Projetos ativos</span><span><i className="legend-dot pale-dot"/> Capacidade estimada</span></div></article>
+      <article className="panel attention"><div className="panel-title"><div><h2>Atenção prioritária</h2><p>Itens que precisam de decisão</p></div><span className="alert-pill">3 alertas</span></div>{projects.filter(p=>p.health!=="Em dia").slice(0,3).map(p=><div className="alert-item" key={p.id} onClick={()=>setSelected(p)}><span className={`alert-icon ${p.health==="Crítico"?"red-bg":"amber-bg"}`}>!</span><div><strong>{p.title}</strong><p>{p.health==="Crítico"?"Pendência crítica requer deliberação":"Marco estratégico em risco"}</p><small>{p.dept} · {p.health}</small></div><b>›</b></div>)}</article></section>
+    <section className="panel portfolio"><div className="panel-title"><div><h2>Portfólio em andamento</h2><p>Projetos recentes e prioritários</p></div><button onClick={()=>navigate("Projetos")}>Ver todos →</button></div><div className="project-grid">{filtered.slice(0,3).map(p=><ProjectCard p={p} key={p.id}/>)}</div></section>
+  </>;
 
-  return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <div className="brand"><div className="brand-mark">H</div><div><strong>HubPro</strong><span>Gestão pública integrada</span></div></div>
-        <nav aria-label="Navegação principal">
-          {["Visão geral", "Projetos", "Aprovações", "Ideias", "Relatórios"].map((item, i) => (
-            <button key={item} onClick={() => setSection(item)} className={section === item ? "active" : ""}>
-              <span className="nav-icon">{["⌂", "▤", "✓", "◇", "▥"][i]}</span>{item}{item === "Aprovações" && <b className="count">4</b>}
-            </button>
-          ))}
-        </nav>
-        <div className="side-bottom">
-          <button><span className="nav-icon">?</span>Ajuda e suporte</button>
-          <div className="profile"><div className="avatar director">CM</div><div><strong>Carlos Martins</strong><span>Diretoria Geral</span></div><span>⋯</span></div>
-        </div>
-      </aside>
+  const Projects=()=> <>
+    <section className="submetrics"><div><span>Total no portfólio</span><b>54</b></div><div><span>Em execução</span><b>24</b></div><div><span>Em planejamento</span><b>11</b></div><div><span>Concluídos em 2026</span><b>17</b></div><div><span>Marcos no prazo</span><b>87%</b></div></section>
+    <section className="panel workspace-panel"><div className="toolbar"><div className="segmented"><button className={projectView==="grade"?"on":""} onClick={()=>setProjectView("grade")}>▦ Grade</button><button className={projectView==="tabela"?"on":""} onClick={()=>setProjectView("tabela")}>☷ Tabela</button><button className={projectView==="kanban"?"on":""} onClick={()=>setProjectView("kanban")}>▥ Kanban</button></div><span>{filtered.length} projetos encontrados</span></div>
+      {projectView==="grade"&&<div className="project-grid expanded">{filtered.map(p=><ProjectCard p={p} key={p.id}/>)}</div>}
+      {projectView==="tabela"&&<div className="table-wrap"><table><thead><tr><th>Projeto</th><th>Setor</th><th>Fase</th><th>Saúde</th><th>Progresso</th><th>Responsável</th><th>Prazo</th></tr></thead><tbody>{filtered.map(p=><tr key={p.id} onClick={()=>setSelected(p)}><td><b>{p.title}</b><small>{p.ods} · {p.priority}</small></td><td>{p.dept}</td><td>{p.phase}</td><td><Dot health={p.health}/> {p.health}</td><td><div className="cell-progress"><i style={{width:`${p.progress}%`}}/></div>{p.progress}%</td><td>{p.owner}</td><td>{p.deadline}</td></tr>)}</tbody></table></div>}
+      {projectView==="kanban"&&<div className="kanban">{["Submissão","Validação","Planejamento","Execução"].map(phase=><div className="kanban-col" key={phase}><div className="kanban-head"><b>{phase}</b><span>{filtered.filter(p=>p.phase===phase).length}</span></div>{filtered.filter(p=>p.phase===phase).map(p=><article key={p.id} onClick={()=>setSelected(p)}><span className="dept-tag">{p.dept}</span><h3>{p.title}</h3><div><Dot health={p.health}/>{p.progress}% concluído</div><footer><AvatarStack items={p.initials}/><small>{p.deadline}</small></footer></article>)}</div>)}</div>}
+    </section>
+  </>;
 
-      <main>
-        <header className="topbar">
-          <label className="search"><span>⌕</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar projetos, pessoas ou setores..." /></label>
-          <div className="top-actions"><button className="icon-button" aria-label="Notificações">♢<i /></button><button className="primary" onClick={() => setNewOpen(true)}><span>＋</span> Novo projeto</button></div>
-        </header>
+  const Approvals=()=> <>
+    <section className="metrics approval-metrics"><article><span>Aguardando sua decisão</span><strong>4</strong><p>1 item crítico há mais de 10 dias</p></article><article><span>Aprovados no mês</span><strong>12</strong><p>Tempo médio de 3,2 dias</p></article><article><span>Em ajustes</span><strong>3</strong><p>Devolvidos aos proponentes</p></article><article><span>Taxa de conformidade</span><strong>94%</strong><p><em>↑ 2,3%</em> no trimestre</p></article></section>
+    <section className="panel"><div className="approval-tabs">{["Pendentes","Minhas decisões","Histórico"].map(t=><button className={approvalTab===t?"active":""} onClick={()=>setApprovalTab(t)} key={t}>{t}{t==="Pendentes"&&<span>4</span>}</button>)}</div>
+      <div className="approval-list">{approvalTab==="Pendentes"?approvals.map(a=><article key={a.id} onClick={()=>setApproval(a)}><div className="approval-main"><span className="dept-tag">{a.dept}</span><h3>{a.title}</h3><p>{a.kind} · Solicitado por {a.requester}</p></div><div><small>IMPACTO</small><b>{a.value}</b></div><div><small>ETAPA</small><b>{a.status}</b></div><div><small>AGUARDANDO</small><b className={a.waiting.includes("12")?"danger-text":""}>{a.waiting}</b></div><div className="gut-score"><small>GUT</small><b>{a.gut.reduce((x,y)=>x*y)}</b></div><button>Revisar →</button></article>):<div className="empty-state"><i>✓</i><h3>{approvalTab==="Histórico"?"Histórico organizado":"Decisões acompanhadas"}</h3><p>{approvalTab==="Histórico"?"18 deliberações registradas nos últimos 90 dias.":"Você aprovou 12 solicitações neste mês."}</p><button onClick={()=>setApprovalTab("Pendentes")}>Voltar às pendências</button></div>}</div>
+    </section>
+    <section className="governance-grid"><article className="panel"><div className="panel-title"><div><h2>Fluxo de governança</h2><p>Tempo médio por alçada</p></div></div><div className="flow"><div className="done"><i>✓</i><b>Chefia</b><span>1,2 dias</span></div><em>→</em><div className="done"><i>✓</i><b>Controladoria</b><span>2,4 dias</span></div><em>→</em><div><i>3</i><b>Diretoria</b><span>1,8 dias</span></div></div></article><article className="panel"><div className="panel-title"><div><h2>Conformidade</h2><p>Documentos obrigatórios</p></div></div><div className="compliance"><strong>94%</strong><div className="progress"><i style={{width:"94%"}}/></div><p>6 projetos precisam complementar documentos.</p></div></article></section>
+  </>;
 
-        <div className="content">
-          <section className="welcome">
-            <div><p className="eyebrow">PORTFÓLIO INSTITUCIONAL</p><h1>{section === "Visão geral" ? "Bom dia, Carlos." : section}</h1><p>{section === "Visão geral" ? "Acompanhe o que está avançando e onde sua atenção é necessária." : "Consulte e acompanhe as iniciativas da autarquia em um só lugar."}</p></div>
-            <div className="filters">
-              <label>Setor<select value={dept} onChange={e => setDept(e.target.value)}><option>Todos os setores</option>{[...new Set(projects.map(p => p.dept))].map(d => <option key={d}>{d}</option>)}</select></label>
-              <label>Saúde<select value={health} onChange={e => setHealth(e.target.value)}><option>Todos</option><option>Em dia</option><option>Atenção</option><option>Crítico</option></select></label>
-            </div>
-          </section>
+  const Ideas=()=> <>
+    <section className="ideas-hero"><div><span className="eyebrow">INOVAÇÃO ABERTA</span><h2>Boas ideias podem nascer em qualquer setor.</h2><p>Contribua, encontre parceiros e transforme problemas reais em projetos institucionais.</p></div><button className="primary" onClick={()=>setNewOpen(true)}>＋ Compartilhar uma ideia</button></section>
+    <section className="submetrics"><div><span>Ideias abertas</span><b>23</b></div><div><span>Em avaliação</span><b>8</b></div><div><span>Viraram projetos</span><b>14</b></div><div><span>Servidores envolvidos</span><b>67</b></div><div><span>Áreas participantes</span><b>11</b></div></section>
+    <section className="idea-layout"><div className="idea-feed"><div className="section-line"><div><h2>Ideias em destaque</h2><p>Priorizadas por relevância, impacto e participação</p></div><select><option>Mais relevantes</option><option>Mais recentes</option><option>Maior GUT</option></select></div>{ideas.map(i=><article className="idea-card" key={i.id}><button className="vote" onClick={()=>{vote(i.id);notify("Seu apoio foi registrado.")}}>▲<b>{i.votes}</b><span>apoios</span></button><div className="idea-content"><div><span className="dept-tag">{i.dept}</span><span className="ods-tag">{i.ods}</span><span className="status-tag">{i.status}</span></div><h3>{i.title}</h3><p>{i.summary}</p><footer><span>Por <b>{i.author}</b></span><span>◯ {i.comments} comentários</span><span className="talent">Precisamos de: <b>{i.needs}</b></span></footer></div><div className="idea-score"><small>SCORE</small><b>{i.score}</b><span>/100</span></div></article>)}</div>
+      <aside className="idea-side"><article className="panel"><h3>Como funciona</h3>{[["1","Compartilhe","Descreva o problema e a solução"],["2","Colabore","Receba apoios e contribuições"],["3","Valide","A ideia passa pela matriz GUT"],["4","Realize","Transforme em projeto oficial"]].map(x=><div className="how" key={x[0]}><i>{x[0]}</i><span><b>{x[1]}</b><small>{x[2]}</small></span></div>)}</article><article className="panel opportunity"><span className="eyebrow">BANCO DE TALENTOS</span><h3>Quer contribuir?</h3><p>Há 7 projetos buscando apoio de outros setores.</p><button onClick={()=>notify("Oportunidades adicionadas à sua lista.")}>Ver oportunidades →</button></article></aside>
+    </section>
+  </>;
 
-          <section className="metrics" aria-label="Indicadores principais">
-            <article><div className="metric-head"><span>Projetos ativos</span><i className="metric-icon blue">▤</i></div><strong>42</strong><p><em>↑ 8,2%</em> desde o mês passado</p></article>
-            <article><div className="metric-head"><span>Investimento gerido</span><i className="metric-icon violet">R$</i></div><strong>R$ 18,5 mi</strong><p>R$ 12,1 mi já executados</p></article>
-            <article><div className="metric-head"><span>Progresso médio</span><i className="metric-icon green-bg">↗</i></div><strong>64%</strong><p><em>↑ 4,1%</em> neste trimestre</p></article>
-            <article className="danger-card"><div className="metric-head"><span>Requerem atenção</span><i className="metric-icon red-bg">!</i></div><strong>3</strong><p><b>2 críticos</b> e 1 em risco</p></article>
-          </section>
+  const Reports=()=> <>
+    <section className="report-banner"><div><span className="eyebrow">CENTRAL DE INTELIGÊNCIA</span><h2>Relatórios e dados para decisões melhores.</h2><p>Gere documentos executivos, acompanhe indicadores e exporte dados abertos.</p></div><div><label>Período<select value={reportPeriod} onChange={e=>setReportPeriod(e.target.value)}><option>2026</option><option>2º trimestre</option><option>Últimos 30 dias</option></select></label><button className="primary" onClick={()=>notify("Relatório executivo gerado.")}>↓ Gerar relatório executivo</button></div></section>
+    <section className="report-kpis"><article><small>ENTREGAS NO PRAZO</small><strong>87%</strong><div className="spark"><i/><i/><i/><i/><i/><i/></div><p><em>↑ 5%</em> versus 2025</p></article><article><small>EXECUÇÃO ORÇAMENTÁRIA</small><strong>65,4%</strong><div className="donut"><span>65%</span></div><p>R$ 12,1 mi de R$ 18,5 mi</p></article><article><small>PROJETOS POR SAÚDE</small><div className="health-counts"><b><Dot health="Em dia"/>35 <small>Em dia</small></b><b><Dot health="Atenção"/>5 <small>Atenção</small></b><b><Dot health="Crítico"/>2 <small>Críticos</small></b></div><p>83% do portfólio saudável</p></article></section>
+    <div className="section-line"><div><h2>Biblioteca de relatórios</h2><p>Documentos atualizados com os dados do portfólio</p></div><button onClick={()=>notify("Todos os relatórios estão atualizados.")}>Atualizar dados</button></div><section className="report-grid">{reportCards.map((r,i)=><article className="report-card" key={r[0]}><i className={`report-icon c${i}`}>{["▤","↗","!","▥","▦","⌗"][i]}</i><div><h3>{r[0]}</h3><p>{r[1]}</p><footer><span>{r[2]}</span><b>{r[3]}</b></footer></div><button onClick={()=>notify(`${r[0]} preparado para download.`)}>↓</button></article>)}</section>
+    <section className="panel transparency"><i>◎</i><div><h3>Transparência e dados abertos</h3><p>Selecione projetos públicos e prepare conjuntos de dados em CSV, JSON ou Excel.</p></div><button onClick={()=>notify("Exportação de dados abertos preparada.")}>Configurar exportação →</button></section>
+  </>;
 
-          <section className="dashboard-grid">
-            <article className="panel chart-panel">
-              <div className="panel-title"><div><h2>Projetos por setor</h2><p>Quantidade e progresso médio</p></div><button>Ver detalhes →</button></div>
-              <div className="bars">{bars.map(([name, count, width]) => <div className="bar-row" key={name}><span>{name}</span><div className="track"><i style={{width: `${width}%`}} /></div><b>{count}</b></div>)}</div>
-              <div className="legend"><span><i className="legend-dot blue-dot" /> Projetos ativos</span><span><i className="legend-dot pale-dot" /> Capacidade estimada</span></div>
-            </article>
-            <article className="panel attention">
-              <div className="panel-title"><div><h2>Atenção prioritária</h2><p>Itens que precisam de decisão</p></div><span className="alert-pill">3 alertas</span></div>
-              <div className="alert-item" onClick={() => setSelected(projects[3])}><span className="alert-icon red-bg">!</span><div><strong>Revitalização do Parque Central</strong><p>Licença ambiental pendente há 12 dias</p><small>Diretoria Geral · Crítico</small></div><b>›</b></div>
-              <div className="alert-item" onClick={() => setSelected(projects[0])}><span className="alert-icon amber-bg">⌛</span><div><strong>Ampliação da ETA Norte</strong><p>Marco “Início das obras” em risco</p><small>Saneamento · Vence em 3 dias</small></div><b>›</b></div>
-              <button className="full-link" onClick={() => { setHealth("Crítico"); setSection("Projetos"); }}>Ver todos os alertas</button>
-            </article>
-          </section>
-
-          <section className="panel portfolio">
-            <div className="panel-title"><div><h2>Portfólio em andamento</h2><p>{filtered.length} projetos encontrados com os filtros atuais</p></div><div className="view-actions"><button className="selected">▦</button><button>☷</button><button onClick={() => setSection("Projetos")}>Ver todos →</button></div></div>
-            <div className="project-grid">
-              {filtered.slice(0, section === "Projetos" ? 6 : 3).map(p => <article className="project-card" key={p.id} onClick={() => setSelected(p)} tabIndex={0} onKeyDown={e => e.key === "Enter" && setSelected(p)}>
-                <div className="card-top"><span className="dept-tag">{p.dept}</span><button aria-label="Mais opções" onClick={e => e.stopPropagation()}>•••</button></div>
-                <h3>{p.title}</h3><div className="health"><Dot health={p.health}/>{p.health}<span>{p.phase}</span></div>
-                <div className="progress-line"><div><span>Progresso</span><b>{p.progress}%</b></div><div className="progress"><i style={{width: `${p.progress}%`}} /></div></div>
-                <div className="card-footer"><div className="avatar-stack">{p.initials.map((x, i) => <span key={x} style={{zIndex: 4-i}}>{x}</span>)}</div><div><small>Prazo</small><strong>{p.deadline}</strong></div></div>
-              </article>)}
-            </div>
-            {filtered.length === 0 && <div className="empty"><strong>Nenhum projeto encontrado</strong><p>Ajuste os filtros ou tente outra busca.</p></div>}
-          </section>
-        </div>
-      </main>
-
-      {selected && <div className="modal-backdrop" onMouseDown={() => setSelected(null)}><section className="detail-drawer" onMouseDown={e => e.stopPropagation()} aria-modal="true" role="dialog">
-        <div className="drawer-head"><div><span className="dept-tag">{selected.dept}</span><h2>{selected.title}</h2><p>Projeto HP-{String(selected.id).padStart(3,"0")} · Atualizado hoje às 09:42</p></div><button className="close" onClick={() => setSelected(null)}>×</button></div>
-        <div className="drawer-status"><div><small>Saúde</small><strong><Dot health={selected.health}/>{selected.health}</strong></div><div><small>Fase atual</small><strong>{selected.phase}</strong></div><div><small>Responsável</small><strong>{selected.owner}</strong></div></div>
-        <div className="drawer-body">
-          <div className="detail-progress"><div><span>Progresso geral</span><strong>{selected.progress}%</strong></div><div className="progress large"><i style={{width:`${selected.progress}%`}} /></div><p>Próximo marco: <b>Validação técnica da etapa</b></p></div>
-          <div className="two-cols"><div><h3>Visão financeira</h3><div className="budget"><strong>{selected.budget}</strong><span>orçamento aprovado</span></div><div className="mini-row"><span>Executado</span><b>R$ 2,7 mi</b></div><div className="mini-row"><span>Comprometido</span><b>R$ 3,4 mi</b></div></div><div><h3>Próximos marcos</h3><ul className="timeline"><li className="done"><i>✓</i><span><b>Planejamento aprovado</b><small>12 jun. 2026</small></span></li><li><i>2</i><span><b>Validação técnica</b><small>28 ago. 2026</small></span></li><li><i>3</i><span><b>Entrega da etapa</b><small>18 dez. 2026</small></span></li></ul></div></div>
-          <h3>Governança e decisões</h3><div className="decision"><span className="alert-icon amber-bg">⌛</span><div><strong>Aprovação da Diretoria pendente</strong><p>Alteração de prazo solicitada por {selected.owner}</p></div><button onClick={() => notify("Decisão registrada com sucesso.")}>Analisar</button></div>
-        </div>
-        <div className="drawer-footer"><button onClick={() => notify("Relatório executivo preparado.")}>Gerar relatório</button><button className="primary" onClick={() => notify("Modo de edição aberto.")}>Editar projeto</button></div>
-      </section></div>}
-
-      {newOpen && <div className="modal-backdrop"><form className="new-modal" onSubmit={e => {e.preventDefault(); setNewOpen(false); notify("Proposta enviada para triagem.")}}>
-        <div className="drawer-head"><div><p className="eyebrow">NOVA INICIATIVA</p><h2>Criar proposta de projeto</h2><p>Comece pelo essencial. O planejamento detalhado vem depois da triagem.</p></div><button type="button" className="close" onClick={() => setNewOpen(false)}>×</button></div>
-        <div className="form-grid"><label className="wide">Nome do projeto<input required placeholder="Ex.: Modernização do atendimento" /></label><label>Setor responsável<select required><option value="">Selecione</option>{[...new Set(projects.map(p => p.dept))].map(d => <option key={d}>{d}</option>)}</select></label><label>Impacto esperado<select><option>Alto</option><option>Médio</option><option>Baixo</option></select></label><label className="wide">Problema que será resolvido<textarea required placeholder="Descreva o cenário atual e quem é afetado..." /></label><label>Estimativa de investimento<input placeholder="R$ 0,00" /></label><label>Prazo estimado<input type="date" /></label></div>
-        <div className="modal-actions"><button type="button" onClick={() => setNewOpen(false)}>Cancelar</button><button className="primary">Enviar para triagem</button></div>
-      </form></div>}
-      {toast && <div className="toast"><span>✓</span>{toast}</div>}
-    </div>
-  );
+  const descriptions:Record<string,string>={"Visão geral":"Acompanhe o que está avançando e onde sua atenção é necessária.",Projetos:"Gerencie o ciclo de vida, equipes, prazos e recursos de cada iniciativa.",Aprovações:"Analise propostas, alterações e pareceres que aguardam sua decisão.",Ideias:"Descubra propostas, contribua e forme equipes intersetoriais.",Relatórios:"Transforme a execução do portfólio em informação gerencial."};
+  return <div className="app-shell"><aside className="sidebar"><div className="brand"><div className="brand-mark">H</div><div><strong>HubPro</strong><span>Gestão pública integrada</span></div></div><nav>{["Visão geral","Projetos","Aprovações","Ideias","Relatórios"].map((item,i)=><button key={item} onClick={()=>navigate(item)} className={section===item?"active":""}><span className="nav-icon">{["⌂","▤","✓","◇","▥"][i]}</span>{item}{item==="Aprovações"&&<b className="count">4</b>}</button>)}</nav><div className="side-bottom"><button><span className="nav-icon">?</span>Ajuda e suporte</button><div className="profile"><div className="avatar director">CM</div><div><strong>Carlos Martins</strong><span>Diretoria Geral</span></div><span>⋯</span></div></div></aside>
+    <main><header className="topbar"><label className="search"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar projetos, pessoas ou setores..."/></label><div className="top-actions"><button className="icon-button" aria-label="Notificações">♢<i/></button><button className="primary" onClick={()=>setNewOpen(true)}>＋ Novo projeto</button></div></header><div className="content"><section className="welcome"><div><p className="eyebrow">PORTFÓLIO INSTITUCIONAL</p><h1>{section==="Visão geral"?"Bom dia, Carlos.":section}</h1><p>{descriptions[section]}</p></div>{["Visão geral","Projetos"].includes(section)&&<div className="filters"><label>Setor<select value={dept} onChange={e=>setDept(e.target.value)}><option>Todos os setores</option>{departments.map(d=><option key={d}>{d}</option>)}</select></label><label>Saúde<select value={health} onChange={e=>setHealth(e.target.value)}><option>Todos</option><option>Em dia</option><option>Atenção</option><option>Crítico</option></select></label></div>}</section>{section==="Visão geral"?<Overview/>:section==="Projetos"?<Projects/>:section==="Aprovações"?<Approvals/>:section==="Ideias"?<Ideas/>:<Reports/>}</div></main>
+    {selected&&<div className="modal-backdrop" onMouseDown={()=>setSelected(null)}><section className="detail-drawer" onMouseDown={e=>e.stopPropagation()}><div className="drawer-head"><div><span className="dept-tag">{selected.dept}</span><h2>{selected.title}</h2><p>Projeto HP-{String(selected.id).padStart(3,"0")} · Atualizado hoje às 09:42</p></div><button className="close" onClick={()=>setSelected(null)}>×</button></div><div className="drawer-status"><div><small>Saúde</small><strong><Dot health={selected.health}/>{selected.health}</strong></div><div><small>Fase atual</small><strong>{selected.phase}</strong></div><div><small>Responsável</small><strong>{selected.owner}</strong></div></div><div className="drawer-body"><div className="detail-progress"><div><span>Progresso geral</span><strong>{selected.progress}%</strong></div><div className="progress large"><i style={{width:`${selected.progress}%`}}/></div><p>Próximo marco: <b>Validação técnica da etapa</b></p></div><div className="two-cols"><div><h3>Visão financeira</h3><div className="budget"><strong>{selected.budget}</strong><span>orçamento aprovado</span></div><div className="mini-row"><span>Executado</span><b>{selected.spent}</b></div><div className="mini-row"><span>Prioridade</span><b>{selected.priority}</b></div></div><div><h3>Próximos marcos</h3><ul className="timeline"><li className="done"><i>✓</i><span><b>Planejamento aprovado</b><small>12 jun. 2026</small></span></li><li><i>2</i><span><b>Validação técnica</b><small>28 ago. 2026</small></span></li><li><i>3</i><span><b>Entrega da etapa</b><small>{selected.deadline}</small></span></li></ul></div></div><h3>Governança e decisões</h3><div className="decision"><span className="alert-icon amber-bg">⌛</span><div><strong>Aprovação da Diretoria pendente</strong><p>Alteração solicitada por {selected.owner}</p></div><button onClick={()=>notify("Item encaminhado para análise.")}>Analisar</button></div></div><div className="drawer-footer"><button onClick={()=>notify("Relatório executivo preparado.")}>Gerar relatório</button><button className="primary" onClick={()=>notify("Projeto aberto para edição.")}>Editar projeto</button></div></section></div>}
+    {approval&&<div className="modal-backdrop" onMouseDown={()=>setApproval(null)}><section className="approval-drawer" onMouseDown={e=>e.stopPropagation()}><div className="drawer-head"><div><span className="dept-tag">{approval.dept}</span><h2>{approval.title}</h2><p>{approval.kind} · solicitado por {approval.requester}</p></div><button className="close" onClick={()=>setApproval(null)}>×</button></div><div className="drawer-body"><h3>Resumo para decisão</h3><div className="review-summary"><div><small>IMPACTO</small><b>{approval.value}</b></div><div><small>AGUARDANDO</small><b>{approval.waiting}</b></div><div><small>ALÇADA ATUAL</small><b>{approval.status}</b></div></div><h3>Matriz GUT</h3><div className="gut-grid">{["Gravidade","Urgência","Tendência"].map((x,i)=><label key={x}>{x}<div>{[1,2,3,4,5].map(n=><button className={approval.gut[i]===n?"selected":""} key={n}>{n}</button>)}</div></label>)}</div><div className="gut-result"><span>Score de priorização</span><strong>{approval.gut.reduce((x,y)=>x*y)} <small>/ 125</small></strong></div><h3>Parecer</h3><textarea className="opinion" placeholder="Registre a fundamentação da decisão..."/><p className="signature-note">A assinatura digital Gov.br será adicionada em uma etapa posterior.</p></div><div className="drawer-footer"><button onClick={()=>{notify("Solicitação devolvida para ajustes.");setApproval(null)}}>Solicitar ajustes</button><button className="reject" onClick={()=>{notify("Solicitação rejeitada.");setApproval(null)}}>Rejeitar</button><button className="primary" onClick={()=>{notify("Solicitação aprovada e registrada.");setApproval(null)}}>Aprovar</button></div></section></div>}
+    {newOpen&&<div className="modal-backdrop centered"><form className="new-modal" onSubmit={e=>{e.preventDefault();setNewOpen(false);notify(section==="Ideias"?"Ideia publicada para colaboração.":"Proposta enviada para triagem.")}}><div className="drawer-head"><div><p className="eyebrow">NOVA INICIATIVA</p><h2>{section==="Ideias"?"Compartilhar uma ideia":"Criar proposta de projeto"}</h2><p>Comece pelo essencial. O detalhamento será construído na próxima etapa.</p></div><button type="button" className="close" onClick={()=>setNewOpen(false)}>×</button></div><div className="form-grid"><label className="wide">Título<input required placeholder="Ex.: Modernização do atendimento"/></label><label>Setor responsável<select required><option value="">Selecione</option>{departments.map(d=><option key={d}>{d}</option>)}</select></label><label>ODS relacionado<select><option>ODS 6 — Água e saneamento</option><option>ODS 8 — Trabalho decente</option><option>ODS 9 — Inovação</option><option>ODS 16 — Instituições eficazes</option></select></label><label className="wide">Problema e solução proposta<textarea required placeholder="Descreva o cenário atual, a solução e quem será beneficiado..."/></label><label>Estimativa de investimento<input placeholder="R$ 0,00"/></label><label>Prazo estimado<input type="date"/></label></div><div className="modal-actions"><button type="button" onClick={()=>setNewOpen(false)}>Cancelar</button><button className="primary">{section==="Ideias"?"Publicar ideia":"Enviar para triagem"}</button></div></form></div>}{toast&&<div className="toast"><span>✓</span>{toast}</div>}</div>;
 }
