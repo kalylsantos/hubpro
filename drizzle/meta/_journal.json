@@ -1,5 +1,34 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1786042232146,
+      "tag": "0000_early_randall_flagg",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1786043426123,
+      "tag": "0001_outstanding_earthquake",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1786047240563,
+      "tag": "0002_watery_luke_cage",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1786051368928,
+      "tag": "0003_uneven_the_captain",
+      "breakpoints": true
+    }
+  ]
 }

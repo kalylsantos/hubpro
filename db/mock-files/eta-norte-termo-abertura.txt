@@ -1,0 +1,21 @@
+HUBPRO — TERMO DE ABERTURA DO PROJETO
+
+Projeto: Ampliação da ETA Norte
+Código: HP-0001
+Setor responsável: Saneamento
+Responsável: Marina Costa
+
+OBJETIVO
+Ampliar a capacidade de tratamento da Estação Norte, elevar a segurança operacional e atender ao crescimento projetado da região pelos próximos dez anos.
+
+ESCOPO DO MODELO
+- modernização dos módulos de tratamento;
+- implantação de instrumentação e telemetria;
+- adequação elétrica e hidráulica;
+- treinamento da equipe de operação;
+- registro de evidências e prestação de contas.
+
+CRITÉRIOS DE SUCESSO
+Capacidade adicional disponível, parâmetros de qualidade atendidos, operação assistida concluída e documentação técnica aprovada.
+
+Documento fictício criado exclusivamente para testes do HubPro.

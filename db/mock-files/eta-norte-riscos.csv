@@ -1,0 +1,5 @@
+risco,probabilidade,impacto,responsavel,resposta,status
+Atraso no fornecimento de bombas,Média,Alto,Marina Costa,Antecipar validação de fornecedores,Em monitoramento
+Interferência em rede existente,Baixa,Alto,Rafael Souza,Executar sondagem complementar,Aberto
+Chuva intensa durante obra,Alta,Médio,Lucas Santos,Reprogramar frentes externas,Mitigado
+Documento fictício para testes,,,,,
